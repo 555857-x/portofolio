@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ContactAdminController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EducationController;
+use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
@@ -11,9 +14,10 @@ use App\Http\Controllers\SkillController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman publik, bisa dibuka tanpa login.
-Route::view('/', 'home')->name('home');
-Route::view('/about', 'about')->name('about');
-Route::view('/education', 'education')->name('education');
+// P13: home, about, dan education sekarang lewat PortfolioController karena datanya di-cache.
+Route::get('/', [PortfolioController::class, 'home'])->name('home');
+Route::get('/about', [PortfolioController::class, 'about'])->name('about');
+Route::get('/education', [PortfolioController::class, 'education'])->name('education');
 
 // P11: daftar project di /projects (search, filter, sort, pagination).
 Route::get('/projects', [PortfolioController::class, 'projects'])
@@ -51,6 +55,9 @@ Route::middleware('auth')->group(function () {
 Route::prefix('post')->name('post.')->middleware(['auth', 'admin'])->group(function () {
     Route::resource('dashboard', DashboardController::class);
 
+    // P13 Latihan 2: tombol bersihkan cache di dashboard.
+    Route::post('/cache/clear', [DashboardController::class, 'clearCache'])->name('cache.clear');
+
     // Route tambahan harus di atas resource agar tidak dianggap projects/{project}.
     Route::get('/projects/search', [ProjectController::class, 'search'])->name('projects.search');
     Route::get('/projects/trash', [ProjectController::class, 'trash'])->name('projects.trash');
@@ -68,8 +75,15 @@ Route::prefix('post')->name('post.')->middleware(['auth', 'admin'])->group(funct
     Route::get('/contacts', [ContactAdminController::class, 'index'])->name('contacts.index');
     Route::get('/contacts/{contact}', [ContactAdminController::class, 'show'])->name('contacts.show');
 
-    // Latihan: edit skill.
-    Route::resource('skills', SkillController::class)->only(['index', 'edit', 'update']);
+    // Latihan: edit skill. P13: ditambah create, store, destroy (invalidation portfolio.skills).
+    Route::resource('skills', SkillController::class)->except(['show']);
+
+    // P13: CRUD kategori (invalidation portfolio.categories + portfolio.featured).
+    Route::resource('categories', CategoryController::class)->except(['show']);
+
+    // P13 Latihan 1: CRUD pengalaman dan pendidikan (invalidation portfolio.experiences / educations).
+    Route::resource('experiences', ExperienceController::class)->except(['show']);
+    Route::resource('educations', EducationController::class)->except(['show']);
 });
 
 require __DIR__.'/auth.php';

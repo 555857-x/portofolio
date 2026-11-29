@@ -11,6 +11,8 @@
 <section class="max-w-6xl mx-auto px-5 py-8">
     <h1 class="text-2xl font-bold mb-6">Dashboard</h1>
 
+    @include('partials.flash')
+
 {{-- P12 Latihan 4: grid dinaikkan ke 3 kolom (md) dan 6 kolom (lg) supaya 6 card rapi. --}}
 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
     <x-stat-card label="Projects"     :value="$totalProjects" />
@@ -26,6 +28,52 @@
         <x-stat-card label="Published"     :value="$totalPublished" color="text-green-600" />
         <x-stat-card label="Draft"         :value="$totalDraft" color="text-gray-600" />
         <x-stat-card label="Skill Teratas" :value="$topSkill ? $topSkill->name . ' (' . $topSkill->level . '%)' : '-'" color="text-red-600" />
+    </div>
+
+    {{-- P13 Latihan 2 dan 4: widget status cache dan antrean job. --}}
+    <div class="grid md:grid-cols-2 gap-6 mt-8">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold">Status Cache</h2>
+                <form action="{{ route('post.cache.clear') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="bg-red-600 text-white text-sm px-3 py-1 rounded">Bersihkan Cache</button>
+                </form>
+            </div>
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="text-left text-gray-500 border-b">
+                        <th class="py-2">Key</th>
+                        <th class="py-2">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($cacheStatus as $key => $cached)
+                        <tr class="border-b">
+                            <td class="py-2 font-mono">{{ $key }}</td>
+                            <td class="py-2">
+                                @if ($cached)
+                                    <span class="bg-green-100 text-green-700 px-2 py-0.5 rounded">Tersimpan</span>
+                                @else
+                                    <span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded">Kosong</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-lg font-bold mb-4">Antrean Job</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <x-stat-card label="Pending Jobs" :value="$pendingJobs" color="text-yellow-600" />
+                <x-stat-card label="Failed Jobs"  :value="$failedJobs" color="text-red-600" />
+            </div>
+            <p class="text-sm text-gray-500 mt-4">
+                Pending naik saat worker mati dan turun saat <span class="font-mono">php artisan queue:work</span> berjalan.
+            </p>
+        </div>
     </div>
 
     <div class="grid md:grid-cols-2 gap-6 mt-8">
@@ -80,6 +128,9 @@
     <div class="flex flex-wrap gap-3 mt-8">
         <a href="{{ route('post.projects.index') }}" class="bg-blue-600 text-white px-4 py-2 rounded">Kelola Project</a>
         <a href="{{ route('post.skills.index') }}" class="bg-orange-600 text-white px-4 py-2 rounded">Kelola Skill</a>
+        <a href="{{ route('post.categories.index') }}" class="bg-green-600 text-white px-4 py-2 rounded">Kelola Kategori</a>
+        <a href="{{ route('post.experiences.index') }}" class="bg-purple-600 text-white px-4 py-2 rounded">Kelola Pengalaman</a>
+        <a href="{{ route('post.educations.index') }}" class="bg-teal-600 text-white px-4 py-2 rounded">Kelola Pendidikan</a>
         <a href="{{ route('post.contacts.index') }}" class="bg-indigo-600 text-white px-4 py-2 rounded">Lihat Messages</a>
         <a href="{{ route('projects') }}" class="bg-gray-700 text-white px-4 py-2 rounded">Lihat Halaman Publik</a>
     </div>

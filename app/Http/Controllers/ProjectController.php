@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Project;
 use App\Models\Technology;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -106,6 +107,9 @@ class ProjectController extends Controller
         $project = Project::create($validated);
         $project->technologies()->attach($technologyIds);
 
+        // P13: data projects berubah, cache card unggulan di Home dihapus (SETELAH data tersimpan).
+        Cache::forget('portfolio.featured');
+
         return redirect()->route('post.projects.create')
             ->with('success', 'Project berhasil ditambahkan.');
     }
@@ -164,9 +168,12 @@ class ProjectController extends Controller
 
         $project->save();
 
+        // P13: invalidation, Home langsung menampilkan data terbaru.
+        Cache::forget('portfolio.featured');
+
         return redirect()
             ->route('post.projects.index')
-            ->with('success', 'Project berhasil diperbarui.');
+            ->with('success', 'Project diperbarui.');
     }
 
     public function destroy(Project $project)
@@ -174,6 +181,8 @@ class ProjectController extends Controller
         // Soft delete (P8): data hanya ditandai deleted_at, masih bisa dipulihkan,
         // jadi file thumbnail dan gallery JANGAN dihapus dulu di sini.
         $project->delete();
+
+        Cache::forget('portfolio.featured');   // P13
 
         return redirect()
             ->route('post.projects.index')
@@ -194,6 +203,9 @@ class ProjectController extends Controller
         $project = Project::onlyTrashed()->findOrFail($id);
         $project->restore();
 
+        // P13: project yang dipulihkan bisa saja unggulan, jadi cache ikut dihapus.
+        Cache::forget('portfolio.featured');
+
         return redirect()
             ->route('post.projects.trash')
             ->with('success', 'Project berhasil dipulihkan.');
@@ -212,6 +224,8 @@ class ProjectController extends Controller
         }
 
         $project->forceDelete();   // baris project_images ikut hilang (cascadeOnDelete)
+
+        Cache::forget('portfolio.featured');   // P13
 
         return redirect()
             ->route('post.projects.trash')

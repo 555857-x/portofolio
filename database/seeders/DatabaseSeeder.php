@@ -43,6 +43,8 @@ class DatabaseSeeder extends Seeder
             SkillSeeder::class,
             ProjectTableSeeder::class,
             RandomProjectSeeder::class,
+            ExperienceSeeder::class,   // P13 Latihan 1
+            EducationSeeder::class,    // P13 Latihan 1
         ]);
     }
 }
