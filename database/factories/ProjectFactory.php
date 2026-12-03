@@ -35,6 +35,17 @@ class ProjectFactory extends Factory
         ];
     }
 
+    // P14: state siap pakai untuk test.
+    public function published(): static
+    {
+        return $this->state(fn () => ['status' => 'published']);
+    }
+
+    public function draft(): static
+    {
+        return $this->state(fn () => ['status' => 'draft']);
+    }
+
     // P11: setiap project dari factory diberi 1-3 technology acak.
     public function configure(): static
     {
