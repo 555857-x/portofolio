@@ -20,15 +20,29 @@ class ProjectFactory extends Factory
      */
     public function definition(): array
     {
-        $name = Str::title(fake()->unique()->words(3, true));
+        // Nama project dirangkai dari jenis aplikasi + tema supaya terbaca seperti project nyata.
+        $jenis = ['Sistem Informasi', 'Aplikasi', 'Dashboard', 'Website', 'Portal', 'Katalog',
+            'Manajemen', 'Monitoring', 'Reservasi', 'Toko Online', 'E-Learning', 'Pendataan'];
+        $tema = ['Perpustakaan', 'UMKM', 'Event Kampus', 'Kos-kosan', 'Klinik', 'Bengkel',
+            'Laundry', 'Kopi', 'Inventaris Lab', 'Absensi', 'Wisata Jogja', 'Donasi'];
+
+        $name = fake()->unique()->randomElement(
+            collect($jenis)->crossJoin($tema)->map(fn ($p) => implode(' ', $p))->all()
+        );
 
         return [
             'name' => $name,
             'slug' => Str::slug($name),                       // P11
-            'short_description' => fake()->sentence(8),        // P11
+            'short_description' => fake()->randomElement([
+                'Aplikasi web untuk mencatat dan mengelola data secara terpusat.',
+                'Latihan CRUD lengkap dengan validasi, upload, dan pagination.',
+                'Prototipe sistem dengan login admin dan laporan sederhana.',
+                'Website responsif dengan fitur pencarian dan filter data.',
+            ]),                                                // P11
             'project_date' => fake()->dateTimeBetween('-1 year', 'now'), // P11
             'category_id' => Category::inRandomOrder()->value('id'),
-            'description' => fake()->paragraph(3),
+            'description' => 'Project latihan yang dibuat untuk mempelajari alur aplikasi web: '
+                .'perancangan database, pembuatan fitur CRUD, dan penyajian data di halaman publik.',
             'status' => fake()->randomElement(['draft', 'published']),
             'started_at' => fake()->dateTimeBetween('-1 year', 'now'),
             'budget' => fake()->numberBetween(5, 500) * 100000,

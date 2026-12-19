@@ -30,7 +30,7 @@ filter sort `?sort=tanggal`, halaman publik, dan API Resource.
 | --- | --- |
 | 4-6 | Routing, view Blade, controller, CRUD project |
 | 7 | Eloquent ORM, scope `published()` / `draft()`, soft delete (trash, restore, force delete) |
-| 8 | Seeder (35 project contoh) dan pagination |
+| 8 | Seeder (8 project nyata + 25 dari factory) dan pagination |
 | 9 | Login Breeze, middleware `auth` + `admin` pada grup `/post` |
 | 10 | Dashboard admin (card total project, kategori, technology, project terbaru, pesan belum dibaca), upload thumbnail, galeri gambar |
 | 11 | Search judul dan deskripsi, filter kategori dan technology, sorting, `withQueryString()`, slug |

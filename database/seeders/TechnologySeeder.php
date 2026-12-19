@@ -10,7 +10,7 @@ class TechnologySeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['Laravel', 'MySQL', 'Bootstrap', 'Tailwind CSS', 'JavaScript'] as $name) {
+        foreach (['Laravel', 'MySQL', 'Bootstrap', 'Tailwind CSS', 'JavaScript', 'PHP', 'Kotlin', 'Jetpack Compose'] as $name) {
             // P11: slug dipakai filter ?technology=laravel
             Technology::updateOrCreate(['name' => $name], ['slug' => Str::slug($name)]);
         }

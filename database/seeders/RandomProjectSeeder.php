@@ -12,6 +12,10 @@ class RandomProjectSeeder extends Seeder
      */
     public function run(): void
     {
-        Project::factory()->count(25)->create();
+        // Dibuat lebih lama dari project contoh, jadi urutan "Terbaru" menampilkan project nyata dulu.
+        Project::factory()
+            ->count(25)
+            ->sequence(fn ($sequence) => ['created_at' => now()->subDays(120 + $sequence->index)])
+            ->create();
     }
 }

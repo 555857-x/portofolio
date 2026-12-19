@@ -37,12 +37,12 @@ class P10DashboardUploadTest extends TestCase
         $this->seed();
         $admin = User::where('email', 'admin@example.com')->first();
         $res = $this->actingAs($admin)->get('/post/dashboard')->assertOk()
-            ->assertViewHas('totalProjects', 35)
+            ->assertViewHas('totalProjects', 33)   // 8 project contoh + 25 factory
             ->assertViewHas('totalCategories', 3)
-            ->assertViewHas('totalTechnologies', 5)
+            ->assertViewHas('totalTechnologies', 8)
             ->assertViewHas('totalSkills', 4)
             ->assertSee('Skill Teratas')->assertSee('HTML &amp; CSS (90%)', false);
-        $this->assertSame(35, $res->viewData('totalPublished') + $res->viewData('totalDraft'));
+        $this->assertSame(33, $res->viewData('totalPublished') + $res->viewData('totalDraft'));
         $this->assertCount(5, $res->viewData('latestProjects'));
         $this->assertSame('post.dashboard.index', app('router')->getRoutes()->match(request()->create('/post/dashboard'))->getName());
     }
