@@ -18,7 +18,7 @@ class PortfolioController extends Controller
     public function home()
     {
         $featured = Cache::remember('portfolio.featured', 1800, fn () =>
-            Project::with('category')
+            Project::with('category', 'technologies')
                 ->where('status', 'published')
                 ->where('is_featured', true)
                 ->latest()->take(6)->get());
